@@ -1,0 +1,32 @@
+name: Copy prebuilt releases
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/copy-prebuilt-releases.yml
+      - .github/scripts/copy_prebuilt_releases.py
+
+permissions:
+  contents: write
+
+concurrency:
+  group: copy-prebuilt-releases
+  cancel-in-progress: false
+
+jobs:
+  copy:
+    if: github.repository == 'eddielynganda/VanlynOkeY-Android' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Copy release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARGET_REPOSITORY: ${{ github.repository }}
+          TARGET_COMMIT: ${{ github.sha }}
+        run: python3 .github/scripts/copy_prebuilt_releases.py
